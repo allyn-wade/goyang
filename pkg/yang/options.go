@@ -43,6 +43,9 @@ type DeviateOptions struct {
 	// different support for a leaf without having to use a second instance
 	// of an AST.
 	IgnoreDeviateNotSupported bool
+	// IgnoreDeviateNotSupportedNotFound silently skips not-supported
+	// deviations whose target node is already absent from the schema.
+	IgnoreDeviateNotSupportedNotFound bool
 
 	// pass controls what deviations are applied.
 	pass deviationPass
@@ -77,6 +80,15 @@ func hasIgnoreDeviateNotSupported(opts []DeviateOpt) bool {
 	for _, o := range opts {
 		if opt, ok := o.(DeviateOptions); ok {
 			return opt.IgnoreDeviateNotSupported
+		}
+	}
+	return false
+}
+
+func hasIgnoreDeviateNotSupportedNotFound(opts []DeviateOpt) bool {
+	for _, o := range opts {
+		if opt, ok := o.(DeviateOptions); ok {
+			return opt.IgnoreDeviateNotSupportedNotFound
 		}
 	}
 	return false

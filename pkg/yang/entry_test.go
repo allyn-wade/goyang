@@ -3739,6 +3739,33 @@ func TestDeviation(t *testing.T) {
 				entry: &Entry{},
 			}},
 		},
+	}, {
+		desc: "ignore not-supported deviation targeting nonexistent node",
+		inFiles: map[string]string{
+			"deviate": `
+				module deviate {
+					prefix "d";
+					namespace "urn:d";
+
+					leaf b { type string; }
+
+					deviation /a/b/c {
+						deviate not-supported;
+					}
+				}
+			`,
+		},
+		inParseOptions: Options{
+			DeviateOptions: DeviateOptions{
+				IgnoreDeviateNotSupportedNotFound: true,
+			},
+		},
+		wants: map[string][]deviationTest{
+			"deviate": {{
+				path:  "b",
+				entry: &Entry{},
+			}},
+		},
 	}}
 
 	for _, tt := range tests {

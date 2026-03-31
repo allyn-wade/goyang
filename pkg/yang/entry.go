@@ -1131,6 +1131,7 @@ func (e *Entry) ApplyDeviate(deviateOpts ...DeviateOpt) []error {
 	appendErr := func(err error) { errs = append(errs, err) }
 
 	pass := getDeviationPass(deviateOpts)
+	ignoreNotSupportedNotFound := hasIgnoreDeviateNotSupportedNotFound(deviateOpts)
 
 	for _, d := range e.Deviations {
 		_, hasNotSupported := d.Deviate[DeviationNotSupported]
@@ -1144,6 +1145,9 @@ func (e *Entry) ApplyDeviate(deviateOpts ...DeviateOpt) []error {
 
 		deviatedNode := e.Find(d.DeviatedPath)
 		if deviatedNode == nil {
+			if ignoreNotSupportedNotFound && onlyHasNotSupported {
+				continue
+			}
 			appendErr(fmt.Errorf("cannot find target node to deviate, %s", d.DeviatedPath))
 			continue
 		}
